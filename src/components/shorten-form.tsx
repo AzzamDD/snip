@@ -25,7 +25,7 @@ export function ShortenForm() {
         body: JSON.stringify({ url, alias }),
       });
       const text = await res.text();
-      let data: { error?: string } = {};
+      let data: { code?: string; shortUrl?: string; error?: string } = {};
       if (text) {
         try {
           data = JSON.parse(text);
@@ -34,7 +34,10 @@ export function ShortenForm() {
         }
       }
       if (!res.ok) throw new Error(data.error ?? "Terjadi kesalahan.");
-      setResult(data);
+      if (!data.code || !data.shortUrl) {
+        throw new Error("Respons server tidak berisi link yang valid.");
+      }
+      setResult({ code: data.code, shortUrl: data.shortUrl });
       setUrl("");
       setAlias("");
       router.refresh();
